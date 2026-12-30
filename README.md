@@ -1,5 +1,5 @@
 # scale-lab
-
+** No AI is used for this project. The goal is to learn the concepts and therefore FORCE YOURSELF TO NOT USE AGENTs ***
 Hands-on exercises for learning how large models are trained on many GPUs at once.
 
 Each idea is done in three passes:
