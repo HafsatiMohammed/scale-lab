@@ -14,6 +14,35 @@ To train on N Gpus , my python script will run N times at once:
 
 
 
+## Training on one GPU
+- For LLM a sweet spot in term of batch is between 4M to 60M tokens. This can lead to out of memory issues, since you need memory for: 
+- Model weights : N umber of params 
+- Model gradients: n_bytes * N
+- Optimizer states: 2*n_bytes * N (depends on the used optimizer momontum and variance) 
+- Activations are needed to compute the gardients, and they are the one that scales (get larger the most). 
+
+First technique: Activation recomputation:
+
+Save activation partially and recompute them during the backward from the last checkpointed activation. Two strategies:
+- Full: Save the activation of each transformer layer.
+- Selective:  study which activations grow the largest and have the cheapest recomputation cost in terms of floating-point operations per second (FLOPS).
+
+
+Second technique: Gradient accumulation 
+- split batches into micro batches. 
+- perform forward and backward. on each microbatch.  
+- sum the gradient of all microbatches. 
+- perform optimization. 
+
+gbs = mbs*grad_acc
+
+This allows to reduce activation memory since it grows linearly with batch size by processing smaller micro_batches sequentially. 
+Drawback: multiple consecutive forward backward passes per optimization step --> compute overhead and slowing training. 
+
+
+
+
+
 
 
 
